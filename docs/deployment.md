@@ -192,6 +192,39 @@ and does not change the Sokoladas servers, compose, database or certificates:
   See [CHANGELOG](../CHANGELOG.md) (2026-10-12) and the SapiensMetric
   `deploy/README.md` / `docs/closed-review-deployment.md`.
 
+## Proxy upstream names on shared networks (GIN-003, 2026-12-13)
+
+`sokoladas-demo` hosts two Compose projects on one Docker engine. The Sokoladas
+proxy joins the project-local `app` network **and** the shared
+`sokoladas-staging_edge` network, and the SapiensMetric review stack attaches its
+own `api` service to `edge`. Compose registers a service name as a network alias
+on every network the service joins, so the bare name `api` resolves to *two*
+containers. Docker's embedded DNS answered the proxy's `upstream api` with the
+SapiensMetric container, whose port 3001 is closed, and every public `/api`
+request returned `502` while the Sokoladas API was healthy.
+
+Rules for this host:
+
+- **Every proxy upstream name must be unique across all Compose projects on the
+  host.** Prefer an explicit `aliases:` entry on the project-local network
+  (`networks: {app: {aliases: [sokoladas-api]}}`) over the bare service name.
+- The Sokoladas API upstream is `server sokoladas-api:3001 resolve;`; the alias
+  exists only on `app`, the network the proxy shares with the API, so no other
+  project can shadow it. SapiensMetric uses the same pattern
+  (`sapiensmetric-api` on `edge`).
+- `frontend` (Sokoladas) is unique on this host, so `frontend:3000` is safe
+  today; a future project must not introduce a service with that name, and a
+  new proxy upstream must be checked the same way before it is added.
+- Verify from inside the proxy container, not from the host:
+  `docker exec <proxy> getent hosts sokoladas-api` must return the Sokoladas API
+  address. A reload alone cannot repair a shadowed name.
+
+The durable path is the versioned template, not a running container: refresh
+`/opt/sokoladas-staging/template` with
+[`deploy/entrypoint/install-template.sh`](../deploy/entrypoint/install-template.sh)
+and stage a new immutable release; an already applied release is never edited in
+place.
+
 ## Scoped unattended deployment access (2026-10-07, extended 2026-10-07)
 
 The `deploy` host account no longer has `NOPASSWD:ALL`. It may run only the

@@ -81,7 +81,19 @@ services:
     # `egress` is the only non-internal network for the API and exists solely to
     # allow approved outbound integrations (currently SMTP). It publishes no
     # ports and only `api` is attached. `app` and `db` stay internal.
-    networks: [app, db, egress]
+    #
+    # The explicit `sokoladas-api` alias gives the proxy's `api_upstream` a
+    # stable, collision-free DNS name on the `app` network (GIN-003). Compose
+    # registers the service name `api` on every attached network, and `api` is
+    # not unique on this host: the SapiensMetric review stack joins the shared
+    # `edge` network with its own `api` service, so Docker's embedded DNS can
+    # answer `api` with the wrong container. The alias exists only on `app`,
+    # which is the network the proxy shares with this service.
+    networks:
+      app:
+        aliases: [sokoladas-api]
+      db:
+      egress:
     depends_on:
       db:
         condition: service_healthy

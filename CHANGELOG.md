@@ -1,5 +1,47 @@
 # Infrastructure Change Log
 
+## 2026-12-13
+
+### Proxy upstream made collision-free on the shared host (GIN-003) — Ready for review
+
+The Sokoladas proxy resolved `/api` and `/media/` through the Compose service
+name `api`, which is **not unique** on `sokoladas-demo`: the SapiensMetric review
+stack attaches its own `api` service to the shared `sokoladas-staging_edge`
+network, and the Sokoladas proxy belongs to both `edge` and `app`. Docker's
+embedded DNS answered `api` with the SapiensMetric container
+(`172.18.0.3:3001`, closed), so Nginx returned `502` for every public `/api`
+request while the Sokoladas API itself was healthy on `172.20.0.4:3001`. The
+collision was confirmed by per-network-namespace TCP counters, not inferred; the
+diagnosis is recorded in the workspace GIN-003 task record
+(`~/ginAdmin/tasks/current/GIN-003-sokoladas-api-502.md`).
+
+- `deploy/compose.yaml`: the `api` service now declares the explicit network
+  alias `sokoladas-api` on the `app` network
+  (`networks: {app: {aliases: [sokoladas-api]}, db, egress}`). The alias exists
+  only on `app`, the network the proxy shares with the API, so no other project
+  can shadow it.
+- `deploy/proxy/nginx.conf`: `api_upstream` is now
+  `server sokoladas-api:3001 resolve;`.
+- `docs/application-deployment-contract.md` and `docs/deployment.md`: the
+  contract records the routing name and [deployment.md](docs/deployment.md#proxy-upstream-names-on-shared-networks-gin-003-2026-12-13)
+  records the shared-network naming rule.
+- Scope: no other upstream name is ambiguous on this host. `frontend` (3000) is
+  unique to this project and `sapiensmetric-api` is already an explicit alias;
+  neither is changed. No application image, database, firewall, SSH or
+  SapiensMetric configuration is touched.
+
+Verification at this commit: `docker compose config` accepts and renders the
+alias; `nginx -t` (pinned Nginx image, dummy certificates) accepts the upstream;
+the repository bash/Python test suites pass under CI-equivalent conditions
+(`umask 0022`, non-group-writable checkout; 7/7 suites). Local limitation: Node.js
+is not installed on the host, so `scripts/tests/run-all.sh` exits 2 with
+"missing required tools: node" and the two Node-based workflow checks run in
+GitHub CI only. The aggregate gate is therefore **not** claimed locally.
+
+Deployment status is recorded in the next section once the trusted template and a
+new immutable release are installed and verified; repository content alone is not
+installed state.
+
 ## 2026-10-12
 
 ### SapiensMetric scoped API update + role check (T-023) — Ready for review

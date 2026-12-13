@@ -297,7 +297,7 @@ The concrete infra-side Compose model is prepared in [`../deploy/compose.yaml`](
 | `migrate` | `${API_IMAGE}` | `db` | none | `db_migration_password` (as `DB_PASSWORD_FILE`) | `restart: "no"`, profile `tools`; `prisma migrate deploy` exit 0 gate |
 | `certbot` | certbot (pinned) | `edge` | none | `letsencrypt` rw, `acme_webroot` rw, bounded tmpfs | `unless-stopped` loop |
 
-- **Nginx routing:** `/` and assets → `frontend:3000`; `/api` and `/api/` → `api:3001` (prefix preserved). Ports are confirmed.
+- **Nginx routing:** `/` and assets → `frontend:3000`; `/api` and `/api/` → `sokoladas-api:3001` (prefix preserved; the prefix is not stripped). Ports are confirmed. `sokoladas-api` is the explicit `app`-network alias declared on the `api` service, not the Compose service name — see [deployment.md](deployment.md#proxy-upstream-names-on-shared-networks-gin-003-2026-12-13) for why the plain name `api` is unsafe on this host (GIN-003).
 - **Release ordering:** DB healthy → run the migration job to exit 0 → start API/frontend → verify the full request path through the proxy.
 - All services inherit the accepted Docker `local` log policy (10m × 3, compressed). No `container_name`, host network, privileged mode, Docker socket, or host PID namespace.
 
