@@ -16,7 +16,7 @@ path. Owned by `sm-oracle-infra`; scripts and systemd units live in
 | Concern | Choice |
 |---|---|
 | Transport | `rclone` with a `crypt` remote over a Google Drive remote |
-| Destination | Google Drive `atsargines-kopijos/sokoladas` (pinned by folder id) |
+| Destination | Google Drive `atsargines-kopijos/sokoladas` on `odisejas.laertas@gmail.com` (pinned by folder id) |
 | Schedule | `sokoladas-backup.timer`, daily ~03:00 `Europe/Vilnius` (persistent) |
 | Retention | latest 7 successful daily sets + 4 weekly sets |
 | Encryption | rclone `crypt`, client-side before upload (filenames and content) |
@@ -82,6 +82,10 @@ any byte reaches Google. Nothing is stored on Drive in plaintext.
 This is the only step that requires a browser. Use the account
 `odisejas.laertas@gmail.com`. Do **not** share the Google password; do **not**
 paste the resulting token into chat.
+
+The destination account was verified on 2026-12-13: the Drive API reports
+`odisejas.laertas@gmail.com` as the token owner and the owner of the pinned
+`atsargines-kopijos/sokoladas` folder. No account transition is pending.
 
 1. **On the machine with a browser** (the operator's machine, where `rclone` is
    installed), run:
@@ -189,6 +193,11 @@ counts and referenced media against the set's recorded `metadata.json`. A report
 is retained under `/opt/sokoladas-staging/backup/restore-evidence/`; only the
 throwaway container and extraction dirs are removed.
 
+The retained set `2026-12-13T010345Z` was verified this way on 2026-12-13
+(checksums, 15 restored tables, 11 foreign keys, all referenced media present,
+row counts equal to `metadata.json`). See [disaster-recovery.md](disaster-recovery.md)
+for the full host-loss procedure on a brand-new VM.
+
 Disaster recovery on a rebuilt host:
 
 1. Restore the host/Docker per the infrastructure bootstrap; restore the release
@@ -222,6 +231,40 @@ objects are unreadable. The live OAuth token lives only in
 `/etc/sokoladas-staging/backup/rclone.conf` on the server and is deliberately
 excluded from routine backup archives; if it is lost, re-run the Google
 authorization procedure (the crypt password is still required to read old sets).
+
+**Verified status 2026-12-13:** the plaintext recovery bundle is **not** on
+`sokoladas-demo` (`/etc/sokoladas-staging/backup/crypt-recovery.txt` is absent,
+as intended), so its existence on the owner's machine could not be verified from
+the server. The owner must confirm it independently. If it is missing, the
+obscured values in the server's `rclone.conf` are the only copy — copy them into
+the owner-held bundle before any event that could destroy the VM, without
+printing them in chat or committing them.
+
+### Deletion risk and independent copy
+
+The configured Google scope is `drive`, and the pinned folder reports
+`canDelete: true`. Any root process on the VM can therefore purge every remote
+set. Encryption protects confidentiality, not availability. Keep an independent
+encrypted copy outside this Google account, for example from the owner's
+machine:
+
+```sh
+rclone --config ~/rclone.conf copy crypt: /offline/sokoladas-backups
+```
+
+Only the encrypted objects need to be copied; retain the crypt password/salt
+separately. See [disaster-recovery.md](disaster-recovery.md) for the full
+material inventory.
+
+## Related backups
+
+- **SapiensMetric (MySQL):** separate job and prefix; see
+  [sapiensmetric-backups.md](sapiensmetric-backups.md). The PostgreSQL dump here
+  does not cover it.
+- **ginAdmin workspace:** `ginadmin-backups/sets/` on the same encrypted remote
+  contains the administration workspace, including its local Git history, task
+  records, harness and scripts. It excludes `.credentials/` and OpenCode runtime
+  data. Design and recovery: `~/ginAdmin/docs/workspace-backup.md`.
 
 ## Security summary
 

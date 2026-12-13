@@ -2,6 +2,49 @@
 
 ## 2026-12-13
 
+### Backup storage and disaster recovery verified; workspace backup added (GIN-009) — Ready for review
+
+Backup discovery, a full isolated restore verification of both applications and
+the host-loss recovery documentation were completed. The existing encrypted
+rclone `crypt` infrastructure was reused; no new backup system was introduced.
+
+- **Destination:** the live remote already belongs to the owner-approved Google
+  account `odisejas.laertas@gmail.com`; the Drive API confirms the token owner
+  and the `atsargines-kopijos/sokoladas` folder owner. No transition was needed
+  and no existing set was deleted.
+- **Verified sets:** `sokoladas-backups/sets/2026-12-13T010345Z` (PostgreSQL:
+  15 tables, 11 foreign keys, media references present, metadata-matching row
+  counts) and `sapiensmetric-backups/sets/2026-12-13T013132Z` (MySQL: 7 tables,
+  7 migrations, metadata-matching counts) were downloaded, checksum-verified and
+  restored into throwaway `--network none` containers. Fresh sets were also
+  created and verified end-to-end, then removed so the existing retention
+  schedule is unchanged. Live databases were not written.
+- **Workspace:** new `ginadmin-backups/sets/` prefix on the same encrypted
+  remote, written by a daily `ginadmin-backup.timer` (14 daily + 8 weekly). The
+  archive contains the ginAdmin workspace and its local Git history and excludes
+  `.credentials/`, temporary files and OpenCode runtime data. Install and
+  recovery details are in the private workspace (`docs/workspace-backup.md`).
+- **Recovery documentation:** [docs/disaster-recovery.md](docs/disaster-recovery.md)
+  is the complete host-loss runbook, including the independent materials the
+  owner must retain (Google account, crypt password/salt, OCI and DNS access) and
+  the deletion risk of the live full-scope rclone token.
+- `docs/backups.md` and `docs/sapiensmetric-backups.md` now record the verified
+  destination account, the 2026-12-13 restore evidence, the workspace backup and
+  the independent-copy recommendation.
+- No change to application images, live data, DNS, SSH, firewall or credentials.
+
+Verification: the ginAdmin workspace command `sudo ./scripts/verify-backup-dr.sh`
+passes the three timers, the Drive account identity, checksum verification of the
+newest set of each job, the latest isolated restore evidence and the workspace
+archive's `git fsck`; two expected warnings record owner-held materials that
+cannot be verified from the server. The isolated restore scripts wrote evidence
+under `/opt/sokoladas-staging/backup/restore-evidence/` and
+`/opt/sapiensmetric-review/backup/restore-evidence/`.
+
+Limitations: a complete rebuild on a brand-new VM was not performed; OCI
+provisioning and certificate reissuance remain manual. The owner must confirm
+that the offline crypt-password bundle exists outside the VM.
+
 ### Proxy upstream made collision-free on the shared host (GIN-003) — Ready for review
 
 The Sokoladas proxy resolved `/api` and `/media/` through the Compose service

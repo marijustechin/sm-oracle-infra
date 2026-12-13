@@ -16,6 +16,7 @@ Encrypted, off-server backup of the SapiensMetric closed-review stack, reusing t
 | Entry point | `/usr/local/sbin/sapiensmetric-backup` (root) |
 | Config | `/etc/sapiensmetric/backup/backup.env` (from `backup/sapiensmetric-backup.env.example`) |
 | Remote | the existing `crypt:` remote → `sapiensmetric-backups/sets/` |
+| Destination account | Google Drive `odisejas.laertas@gmail.com` (verified 2026-12-13) |
 | rclone config | `/etc/sokoladas-staging/backup/rclone.conf` (root 0600; shared) |
 | Set contents | `db.sql.gz` (MySQL logical dump), `config.tar.gz` (compose/images/hostenv/secrets/SOURCE_COMMIT), `metadata.json` (row counts), `sha256sums.txt`, `COMPLETE` |
 | Cadence | daily ~03:30 Europe/Vilnius (`sapiensmetric-backup.timer`), offset from Sokoladas |
@@ -96,7 +97,17 @@ not yet exercised against the live stack.
 
 ## Limitations
 
-- A durable scheduled off-host destination now exists via this job, but the first
-  scheduled run and a restore test are **not yet observed**.
+- A durable scheduled off-host destination now exists via this job. The first
+  scheduled runs and an isolated restore test were observed successfully by
+  2026-12-13; the retained set `2026-12-13T013132Z` restored 7 tables with 7
+  migrations and metadata-matching row counts in a throwaway `--network none`
+  MySQL container.
 - The shared rclone `crypt` remote is a dependency on the Sokoladas backup setup;
   if its authorization lapses, both jobs skip (each leaves old sets untouched).
+- The stack has no persistent file volume; MySQL is the only stateful component.
+  The encrypted `config.tar.gz` is sufficient to recreate Compose, images,
+  host environment and secrets on a new host. The separate installer script is
+  not in `sm-oracle-infra`; it is not required for recovery.
+- Full host-loss recovery is documented in
+  [disaster-recovery.md](disaster-recovery.md). The live restore has not been
+  exercised on a brand-new VM.

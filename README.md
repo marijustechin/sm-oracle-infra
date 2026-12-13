@@ -81,6 +81,7 @@ The network/firewall baseline (TODO Section 3) is closed **Human accepted** on t
 | [docs/application-architecture.md](docs/application-architecture.md) | Accepted Section 5 architecture, alternatives and implementation prerequisites |
 | [docs/application-deployment-contract.md](docs/application-deployment-contract.md) | Section 7 image/deployment contract, image delivery model, and blockers |
 | [docs/deployment.md](docs/deployment.md) | Section 7 deployment foundation: secrets, registry auth, PostgreSQL, rollback, release manifests |
+| [docs/disaster-recovery.md](docs/disaster-recovery.md) | Complete host-loss recovery runbook for both applications and the ginAdmin workspace |
 | [deploy/releases/](deploy/releases/README.md) | Non-secret release manifest convention, resolver usage, and illustrative example |
 | [scripts/](scripts/) | Infrastructure helper scripts (read-only policy checks, release-manifest resolver) |
 | [TODO.md](TODO.md) | Unfinished work and prerequisites; no execution authorization |
@@ -91,7 +92,7 @@ Use the responsibility-based authority rules in AGENTS when documents disagree. 
 
 ## Reproducibility and proportionality
 
-The long-term recovery sequence is a new OCI VM → minimal documented bootstrap → repository scripts/configuration → Docker services → restore needed data → DNS/TLS verification. It is a goal, not an existing tested procedure. Configuration that exists only in shell history is not yet reproducible.
+The long-term recovery sequence is a new OCI VM → minimal documented bootstrap → repository scripts/configuration → Docker services → restore needed data → DNS/TLS verification. The data-restore half is now verified in isolation and the full sequence is documented in [docs/disaster-recovery.md](docs/disaster-recovery.md); OCI provisioning itself remains manual and a complete new-host rebuild has not been exercised.
 
 Progress from manual understanding to documented commands, repeatable scripts, and Compose as useful work emerges. Verify `linux/arm64` support for images, native application dependencies, binaries, and tools before adoption.
 

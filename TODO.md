@@ -45,7 +45,8 @@ backup and the isolated restore test are complete; the daily timer is enabled.
 - [x] Define media/uploads backup strategy — `media.tar.gz` of `sokoladas-staging_media_data`; the set fails if a database-referenced media file is missing
 - [x] Store backups outside Oracle VM — client-side encrypted (rclone `crypt`) before upload to Drive
 - [x] Define retention policy — latest 7 successful daily sets + 4 weekly sets; incomplete sets never deleted; deletion limited to `sokoladas-backups/sets/`
-- [x] Test restore procedure — verified 2026-10-08 against the uploaded set `2026-10-08T050351Z` with `sokoladas-restore-verify run` (isolated `--network none` restore; counts and referenced media matched; evidence under `backup/restore-evidence/`)
+- [x] Test restore procedure — verified 2026-10-08 against `2026-10-08T050351Z`; re-verified 2026-12-13 against the retained sets `2026-12-13T010345Z` (PostgreSQL: 15 tables, 11 foreign keys, media references present) and `2026-12-13T013132Z` (MySQL: 7 tables, 7 migrations) with isolated `--network none` restores and metadata-matching counts
+- [x] Cover the administration workspace — `ginadmin-backups/sets/` on the same encrypted remote stores the ginAdmin Git history, tasks, docs and scripts; `.credentials/` and runtime data are excluded (2026-12-13)
 
 
 ## 9. Monitoring and maintenance
@@ -61,8 +62,9 @@ backup and the isolated restore test are complete; the daily timer is enabled.
 
 ## 10. Disaster recovery
 
-- [ ] Decide the rebuild boundary for OCI resource creation
-- [ ] Document full rebuild procedure
-- [ ] Ensure infra repo contains no secrets
-- [ ] Test rebuilding VM from documentation/scripts
-- [ ] Test restoring application data
+- [ ] Decide the rebuild boundary for OCI resource creation (instance, VCN, reserved IP, security list remain manual)
+- [x] Document full rebuild procedure — [docs/disaster-recovery.md](docs/disaster-recovery.md) (2026-12-13); OCI provisioning and the complete new-host rebuild remain untested
+- [ ] Ensure infra repo contains no secrets — reviewed for this change; keep the existing guardrails and secret scan
+- [ ] Test rebuilding the VM from documentation/scripts end-to-end (not yet performed on a new instance)
+- [x] Test restoring application data — isolated restores verified 2026-12-13 for PostgreSQL and MySQL; live restore into a fresh host is documented but not exercised
+- [ ] Confirm the owner-held offline crypt recovery bundle exists outside the VM and keep an independent encrypted copy of the backup sets
