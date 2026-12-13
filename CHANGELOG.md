@@ -42,6 +42,34 @@ Deployment status is recorded in the next section once the trusted template and 
 new immutable release are installed and verified; repository content alone is not
 installed state.
 
+#### Deployed and verified (2026-12-13)
+
+- Template refreshed from this commit: `VERSION 6303065da513…`; the previous
+  template was archived at
+  `/opt/sokoladas-staging/template.bak.20261213T132706Z`.
+- New immutable release `ci-ee19b7375e4d-r2` staged from the trusted template
+  and applied with `sudo sokoladas-deploy release ci-ee19b7375e4d-r2`
+  (13:27:20Z–13:27:45Z). Same application images as `ci-ee19b7375e4d`; no
+  application change.
+- `prisma migrate deploy`: "No pending migrations to apply" (6 migrations, no
+  new row in `_prisma_migrations`).
+- Verified: `/` `200`, `/health/ready` `200`, `/api/auth/capabilities` `200`,
+  unauthenticated `/api/auth/me` `401`; SapiensMetric `/health/ready` `200` and
+  `/auth/me` `401`; proxy resolves `sokoladas-api` → `172.20.0.4`; no upstream
+  connection failures in the proxy log.
+- Rollback: re-apply `ci-ee19b7375e4d` to restore the previous proxy/Compose
+  configuration (image rollback alone would not), or restore
+  `template.bak.20261213T132706Z` and re-stage. See
+  [server.md](docs/server.md#sokoladas-api-routing-correction--release-ci-ee19b7375e4d-r2-applied-and-verified--2026-12-13--ready-for-review).
+
+State reconciliation: updated `deploy/compose.yaml`, `deploy/proxy/nginx.conf`,
+`docs/application-deployment-contract.md`, `docs/deployment.md`, `docs/server.md`
+and this CHANGELOG; `README.md` and `TODO.md` are unaffected by this change
+(their recorded current release/image versions were already stale before it and
+remain the separately scoped GIN-007 reconciliation); `docs/backups.md` and the
+SapiensMetric documentation are unaffected because no backup, database or
+SapiensMetric configuration changed.
+
 ## 2026-10-12
 
 ### SapiensMetric scoped API update + role check (T-023) — Ready for review

@@ -4,6 +4,48 @@
 
 This is the authoritative recorded inventory, not guaranteed live state. The historical OCI baseline below was consolidated from existing repository documentation on 2026-09-07 without external inspection. A subsequent authorized read-only SSH inspection on the same date established the separate live observations below. Original historical observation dates remain unknown unless stated. Live observations are point-in-time evidence, not configuration guarantees.
 
+## Sokoladas API routing correction — release `ci-ee19b7375e4d-r2` applied and verified — 2026-12-13 — Ready for review
+
+Infrastructure-only release `ci-ee19b7375e4d-r2` applied on `sokoladas-demo` with
+`sudo sokoladas-deploy release ci-ee19b7375e4d-r2` (operator `marijus`). Infra
+contract commit `6303065`; source `smshop` `ee19b73` and both application image
+digests unchanged (`web sha256:46a4ab2b…`, `api sha256:ceb24790…`).
+
+- **Cause:** the proxy upstream `api` resolved to the SapiensMetric container on
+  the shared `edge` network (`172.18.0.3:3001`, closed) instead of the Sokoladas
+  API on `app` (`172.20.0.4:3001`), so every public `/api` request was `502`
+  while the API was healthy. Confirmed by per-network-namespace TCP counters and
+  by Docker DNS probes inside the proxy: before the release `api.` →
+  `172.18.0.3`; after it, `sokoladas-api.` → `172.20.0.4` and `api.` is no
+  longer used by any upstream.
+- **Change:** the `api` service declares the `app`-network alias
+  `sokoladas-api`; the proxy upstream is `sokoladas-api:3001`. Only two files
+  differ between the previous and the new release: `compose.yaml` and
+  `proxy/nginx.conf`.
+- **Installed state:** template `VERSION 6303065…`; the previous template is
+  archived at `/opt/sokoladas-staging/template.bak.20261213T132706Z`; the
+  release was staged from the trusted template (`stage.json templateVersion`
+  `6303065…`).
+- **Migration:** `prisma migrate deploy` reported "No pending migrations to
+  apply"; `_prisma_migrations` still holds 6 rows with the same `finished_at`
+  values as before the release.
+- **Evidence:** `evidence/20261213T132720Z-ci-ee19b7375e4d-r2/`
+  `finalStatus: success`; applied state records `previousReleaseId:
+  ci-ee19b7375e4d`.
+- **HTTP/smoke:** apex `200`; `/health/ready` `200`; `/api/auth/capabilities`
+  `200` (`{"google":true}`); unauthenticated `/api/auth/me` `401`;
+  HTTP→HTTPS `308`; www→apex `308`; ACME probe `404`.
+- **SapiensMetric:** `api.sapiensmetric.eu` `/health/ready` `200` and
+  unauthenticated `/auth/me` `401`; same containers as before the release (not
+  recreated).
+- **Exposure:** only the proxy publishes `0.0.0.0:80`/`443`.
+- **Recreated containers:** `db`, `api`, `proxy`, `certbot` (new release bind
+  paths); `frontend` was not recreated. Release wall time 25 s
+  (13:27:20Z–13:27:45Z).
+
+No application image, source, database, firewall, SSH or SapiensMetric change.
+Ready for review, not Human accepted.
+
 ## D-005 Google OAuth enabled verified — 2026-09-22 — Ready for review
 
 Configuration-only release `d005-v1` deployed to `sokoladas-demo` with `sudo ./deploy.sh release d005-v1` (human interactive sudo), reusing the d004-v2 application images. Infra `2cfbe5c`; manifest `92052f1`; source `64cb8c6`.
