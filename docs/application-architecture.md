@@ -155,6 +155,14 @@ One project allows readable shared networks, stable volumes and a coordinated mi
 
 On-server containerized builds remain a fallback if no suitable build environment exists. They avoid a registry dependency but consume the VM's limited CPU/disk and mix build credentials/failure with the running demo. Approving that fallback would change this deployment model and require explicit application-repository access and build-resource planning. No automatic updater or unattended root-equivalent deployment account is proposed: Marijus initially runs reviewed release operations with sudo. AI-generated changes still need scope authorization; no Docker-group membership or agent socket access.
 
+> **2026-12-13 (GIN-007) — superseded in practice, retained as the accepted
+> 2026-09-08 record.** A scoped unattended `deploy` account and CI staging now
+> exist (see [deployment.md](deployment.md#scoped-unattended-deployment-access-2026-10-07-extended-2026-10-07));
+> unattended package updates are enabled; and the administration account has an
+> owner-approved broad capability governed by task authorization (see
+> [AGENTS.md](../AGENTS.md)). No Docker-group membership or agent Docker socket
+> was added, and production change still requires recorded authorization.
+
 Accepted target paths only; none were created:
 
 ```text

@@ -1,6 +1,6 @@
 # Section 7 — Application deployment contract and image delivery
 
-**2026-09-09 — Ready for review (design + infra foundation).** **2026-09-15: the contract has been implemented and the first staging deployment is live and verified (D-002; see [server.md](server.md#d-002-first-staging-deployment-verified--2026-09-15--ready-for-review)).** **2026-10-08: the current applied release is `d007-v1` (source `bff755f`, A-013; see [deployment.md](deployment.md)). Releases are staged and applied through the scoped, unattended entry point `/usr/local/sbin/sokoladas-deploy` (`status`/`stage`/`release`/`rollback`), with fixes and staging details in [deployment.md](deployment.md#scoped-unattended-deployment-access-2026-10-07-extended-2026-10-07).** No live change is authorized by this document itself.
+**2026-09-09 — Ready for review (design + infra foundation).** **2026-09-15: the contract has been implemented and the first staging deployment is live and verified (D-002; see [server.md](server.md#d-002-first-staging-deployment-verified--2026-09-15--ready-for-review)).** **2026-12-13 (GIN-007 reconciliation): the current applied release is the configuration release `ci-ee19b7375e4d-r2`; its application images are unchanged from `ci-ee19b7375e4d` (2026-10-10). The 2026-10-08 application release `d007-v1` remains recorded below as history.** Releases are staged and applied through the scoped, unattended entry point `/usr/local/sbin/sokoladas-deploy` (`status`/`stage`/`release`/`rollback`), with fixes and staging details in [deployment.md](deployment.md#scoped-unattended-deployment-access-2026-10-07-extended-2026-10-07). No live change is authorized by this document itself.
 
 ## Confirmed application runtime facts
 
@@ -26,21 +26,43 @@ The separate application repository has completed and accepted its initial scaff
 
 Real production GHCR image references/digests now exist (first publication 2026-09-15; see "Published application images" below). On 2026-09-15 the application repository built and ran both images locally for `linux/arm64`, then published them via GitHub Actions to GHCR; the published digests were pulled back and re-verified.
 
-### Current applied application images — `d007-v1` (2026-10-08)
+### Current applied application images — `ci-ee19b7375e4d-r2` (2026-12-13)
 
-The currently deployed release, published by the `Images` workflow (run
-`37687040040`, source commit `bff755fdfe8f17817c9b0028cd0cb71068997d60`, A-013).
-Both digests are `linux/arm64` and carry the source commit as the image revision
-label.
+The currently applied release is an **infrastructure-only configuration
+release**. It carries the application images first deployed as
+`ci-ee19b7375e4d` (source commit
+`ee19b7375e4d938824dfd5f54b387db2dd2f2071`, `main`, 2026-10-10); only
+`compose.yaml` and `proxy/nginx.conf` changed (the `sokoladas-api` alias and
+proxy upstream). The corresponding build manifest was produced by the
+application CI and is not committed here; the host applied state records the
+digests.
+
+| Image | Reference (immutable) | Platform |
+|---|---|---|
+| Web (`WEB_IMAGE`) | `ghcr.io/marijustechin/smshop-web@sha256:46a4ab2be7ed7d8b66fadbc5ef8773fdf18631dd76b228240f77873d400f1c86` | `linux/arm64` |
+| API (`API_IMAGE`) | `ghcr.io/marijustechin/smshop-api@sha256:ceb24790b2183459f26f6b15b80c8366e45c1e47bc2d64b1f445e45aadf32f4d` | `linux/arm64` |
+
+Applied state is `releaseId: ci-ee19b7375e4d-r2`, `previousReleaseId:
+ci-ee19b7375e4d`, applied 2026-12-13T13:27:45Z. The 2026-12-13 release is
+recorded in [server.md](server.md#sokoladas-api-routing-correction--release-ci-ee19b7375e4d-r2-applied-and-verified--2026-12-13--ready-for-review).
+
+### Previous application release — `d007-v1` (2026-10-08)
+
+This was the last release with a committed approved manifest
+(`deploy/releases/d007-v1.json`). It is retained as history; it is **not** the
+current applied release.
+
+The release was published by the `Images` workflow (run `37687040040`, source
+commit `bff755fdfe8f17817c9b0028cd0cb71068997d60`, A-013). Both digests are
+`linux/arm64` and carry the source commit as the image revision label.
 
 | Image | Reference (immutable) | Platform |
 |---|---|---|
 | Web (`WEB_IMAGE`) | `ghcr.io/marijustechin/smshop-web@sha256:80e61b97c290a470a9e03fef39458466cf98b22815dd2cd743859aa99f79f677` | `linux/arm64` |
 | API (`API_IMAGE`) | `ghcr.io/marijustechin/smshop-api@sha256:401f45c48aba949446099f93d2f653d1498f8fdae1019e280ee8267530a6a64f` | `linux/arm64` |
 
-Applied state is `d007-v1` (`previousReleaseId: d006-v1`); the manifest is
-`deploy/releases/d007-v1.json`. Earlier image sets remain recorded below and in
-[server.md](server.md).
+Applied state at the time was `d007-v1` (`previousReleaseId: d006-v1`). Earlier
+image sets remain recorded below and in [server.md](server.md).
 
 ### Published application images — 2026-09-15
 
@@ -301,4 +323,4 @@ The concrete infra-side Compose model is prepared in [`../deploy/compose.yaml`](
 - **Release ordering:** DB healthy → run the migration job to exit 0 → start API/frontend → verify the full request path through the proxy.
 - All services inherit the accepted Docker `local` log policy (10m × 3, compressed). No `container_name`, host network, privileged mode, Docker socket, or host PID namespace.
 
-**Infrastructure implementation status (D-002, 2026-09-15):** the `deploy/compose.yaml` env/secret wiring matches the reconciled interface — `api` receives `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER=sokoladas_app` with `DB_PASSWORD_FILE` and `JWT_ACCESS_SECRET_FILE`; `migrate` receives the same components with `DB_USER=sokoladas_migration` and `DB_PASSWORD_FILE`; `session_signing_key` was replaced by `jwt_access_secret`; `postgres` is pinned by digest; and `db/init` grants the migration role schema DDL and the runtime role DML only. The first staging deployment is **live and verified** (release `/opt/sokoladas-staging/releases/d002-v1`). **2026-10-08: the current applied release is `d007-v1`** (source `bff755f`; web `sha256:80e61b97…`, api `sha256:401f45c4…`; Turnstile secret via `TURNSTILE_SECRET_KEY_FILE`; SMTP/Resend; Google OAuth via `GOOGLE_CLIENT_SECRET_FILE` + host-only `google.env`; persistent media via `media_data`/`MEDIA_STORAGE_DIR`). Releases are staged and applied by the `deploy` account through the root-owned `/usr/local/sbin/sokoladas-deploy` entry point; the D-004/D-005/D-006/D-007 record and the unattended staging mechanism are in [deployment.md](deployment.md) and [server.md](server.md).
+**Infrastructure implementation status (D-002, 2026-09-15):** the `deploy/compose.yaml` env/secret wiring matches the reconciled interface — `api` receives `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER=sokoladas_app` with `DB_PASSWORD_FILE` and `JWT_ACCESS_SECRET_FILE`; `migrate` receives the same components with `DB_USER=sokoladas_migration` and `DB_PASSWORD_FILE`; `session_signing_key` was replaced by `jwt_access_secret`; `postgres` is pinned by digest; and `db/init` grants the migration role schema DDL and the runtime role DML only. The first staging deployment is **live and verified** (release `/opt/sokoladas-staging/releases/d002-v1`). The D-007 application release (`d007-v1`, 2026-10-08, source `bff755f`) introduced the Turnstile secret via `TURNSTILE_SECRET_KEY_FILE`, SMTP/Resend, Google OAuth via `GOOGLE_CLIENT_SECRET_FILE` + host-only `google.env`, and persistent media via `media_data`/`MEDIA_STORAGE_DIR`; those features remain in the current images. **2026-12-13 (GIN-007 reconciliation): the current applied release is `ci-ee19b7375e4d-r2`** (source `ee19b737`; web `sha256:46a4ab2b…`, api `sha256:ceb24790…`; configuration-only change to the proxy upstream and `sokoladas-api` network alias). Releases are staged and applied by the `deploy` account through the root-owned `/usr/local/sbin/sokoladas-deploy` entry point; the D-004/D-005/D-006/D-007 record and the unattended staging mechanism are in [deployment.md](deployment.md) and [server.md](server.md).

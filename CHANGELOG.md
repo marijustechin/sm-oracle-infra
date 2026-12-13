@@ -2,6 +2,67 @@
 
 ## 2026-12-13
 
+### Documentation reconciled with verified infrastructure state (GIN-007) — Ready for review
+
+Documentation-only reconciliation against the verified 2026-12-13 state. No
+production configuration, deployment, service, backup policy, privilege, SSH,
+firewall or application source was changed.
+
+- **Current applied release:** `ci-ee19b7375e4d-r2` (2026-12-13) replaces
+  `d007-v1` as the *current* release in `README.md`, `TODO.md`,
+  `docs/application-deployment-contract.md` and `docs/deployment.md`.
+  `d007-v1` is explicitly retained as the last committed approved manifest and
+  as history, not silently rewritten. The current release is configuration-only:
+  application images are unchanged from `ci-ee19b7375e4d` (source `ee19b737`,
+  2026-10-10; web `sha256:46a4ab2b…`, api `sha256:ceb24790…`).
+- **Host and software:** the live host runs Ubuntu 26.04.1 LTS ARM64, kernel
+  `7.0.0-1017-oracle`, Docker 29.10.2 and Compose 5.8.1. The September 2026
+  installation values remain dated history; the current observation is recorded
+  in a new reconciliation section in `docs/server.md`.
+- **Both applications:** the public documentation now names the SapiensMetric
+  MySQL review stack as a second Compose project on the same host, not only
+  Sokoladas. The `api` DNS collision and its correction are recorded as the
+  `sokoladas-api` alias plus a unique-upstream naming rule in
+  `docs/deployment.md`.
+- **Backups and recovery:** `docs/backups.md`, `docs/sapiensmetric-backups.md`
+  and `docs/disaster-recovery.md` now record the verified 2026-12-13 isolated
+  PostgreSQL/MySQL restores, the daily ginAdmin workspace backup, the
+  owner-confirmed independent encrypted copies and offline decryption
+  (LOCAL-002), and the remaining manual-restore limitation. The earlier
+  "owner must still confirm" statements are explicitly superseded.
+- **Reboot:** a normal host reboot on 2026-12-13 recovered both stacks,
+  Docker/containerd, all volumes, migrations, TLS and the three backup timers
+  automatically. This is distinguished from a new-host rebuild, which remains
+  untested.
+- **Operating model:** `AGENTS.md` and `README.md` now record the accepted roles
+  (Marijus, Današas, Sakras-dev, Sakras-admin Oracle and CachyOS), the transition
+  from the wrapper-only model to broad administration capability governed by
+  task authorization, and the principle that technical capability is not
+  authorized responsibility. OpenCode permissions are explicitly not an OS
+  security boundary. Detailed privilege mechanics stay in the private
+  administration workspace.
+- **Public hygiene:** no credentials, tokens, private keys or recovery secret
+  values were found. The Google Drive account address is personal data; it was
+  removed from current operational documents and replaced with a reference to
+  the private administration workspace. Historical entries are redacted in place
+  where they contained the address; Git history and repository visibility are
+  unchanged.
+- **Verification:** `bash scripts/tests/run-all.sh` is the repository gate. Node
+  is not installed on the production host, so the Node-based workflow checks run
+  in GitHub CI; the bash/Python suites and link/workflow checks are run locally
+  where tooling permits. GitHub Actions CI is checked after push.
+
+State reconciliation: updated `README.md`, `AGENTS.md`, `TODO.md`,
+`docs/application-deployment-contract.md`, `docs/deployment.md`,
+`docs/backups.md`, `docs/sapiensmetric-backups.md`,
+`docs/disaster-recovery.md`, `docs/domain-https-plan.md`, `docs/server.md` and
+this CHANGELOG; `docs/application-architecture.md` and the historical runbooks
+are unaffected because their accepted architecture and dated procedures did not
+change.
+
+
+## 2026-12-13
+
 ### Backup storage and disaster recovery verified; workspace backup added (GIN-009) — Ready for review
 
 Backup discovery, a full isolated restore verification of both applications and
@@ -9,7 +70,8 @@ the host-loss recovery documentation were completed. The existing encrypted
 rclone `crypt` infrastructure was reused; no new backup system was introduced.
 
 - **Destination:** the live remote already belongs to the owner-approved Google
-  account `odisejas.laertas@gmail.com`; the Drive API confirms the token owner
+  account (address redacted for public hygiene; recorded in the private
+  administration workspace); the Drive API confirms the token owner
   and the `atsargines-kopijos/sokoladas` folder owner. No transition was needed
   and no existing set was deleted.
 - **Verified sets:** `sokoladas-backups/sets/2026-12-13T010345Z` (PostgreSQL:
@@ -289,7 +351,9 @@ are implemented, installed, authorized and verified end to end.
 
 Live verification (2026-10-08):
 
-- Google authorization completed for `odisejas.laertas@gmail.com` (token
+- Google authorization completed for the owner-approved account (address
+  redacted for public hygiene; recorded in the private administration workspace)
+  (token
   installed via stdin from `rclone authorize`, never printed or logged). The
   destination folder identity was verified before pinning: exactly one
   `atsargines-kopijos/sokoladas` folder (`root_folder_id
@@ -306,7 +370,7 @@ Live verification (2026-10-08):
   `/opt/sokoladas-staging/backup/restore-evidence/`; only the throwaway
   container and temporary extraction dirs were removed.
 - Failure notification exercised through the existing Resend channel
-  (`NOTIFY_TO=odisejas.laertas@gmail.com`): delivered.
+  (`NOTIFY_TO` set to the owner-approved mailbox): delivered.
 - `sokoladas-backup.timer` is enabled and active; next run
   `2026-10-09 03:00:59 EEST`.
 - Recovery material (crypt password/salt) kept off-server at

@@ -16,7 +16,7 @@ path. Owned by `sm-oracle-infra`; scripts and systemd units live in
 | Concern | Choice |
 |---|---|
 | Transport | `rclone` with a `crypt` remote over a Google Drive remote |
-| Destination | Google Drive `atsargines-kopijos/sokoladas` on `odisejas.laertas@gmail.com` (pinned by folder id) |
+| Destination | Google Drive `atsargines-kopijos/sokoladas` on the owner-approved Google account (identity recorded only in the private administration workspace; pinned by folder id) |
 | Schedule | `sokoladas-backup.timer`, daily ~03:00 `Europe/Vilnius` (persistent) |
 | Retention | latest 7 successful daily sets + 4 weekly sets |
 | Encryption | rclone `crypt`, client-side before upload (filenames and content) |
@@ -79,20 +79,21 @@ any byte reaches Google. Nothing is stored on Drive in plaintext.
 
 ## Google authorization (one-time, operator)
 
-This is the only step that requires a browser. Use the account
-`odisejas.laertas@gmail.com`. Do **not** share the Google password; do **not**
-paste the resulting token into chat.
+This is the only step that requires a browser. Use the owner-approved Google
+account recorded with the recovery materials. Do **not** share the Google
+password; do **not** paste the resulting token into chat.
 
-The destination account was verified on 2026-12-13: the Drive API reports
-`odisejas.laertas@gmail.com` as the token owner and the owner of the pinned
-`atsargines-kopijos/sokoladas` folder. No account transition is pending.
+The destination account was verified on 2026-12-13: the Drive API reports the
+owner-approved account as the token owner and the owner of the pinned
+`atsargines-kopijos/sokoladas` folder. No account transition is pending. The
+account address is intentionally not repeated in this public repository.
 
 1. **On the machine with a browser** (the operator's machine, where `rclone` is
    installed), run:
    ```sh
    rclone authorize drive > ~/sokoladas-drive-token.json
    ```
-   A browser opens; sign in as `odisejas.laertas@gmail.com` and grant access.
+   A browser opens; sign in to the owner-approved account and grant access.
    The OAuth token is written to `~/sokoladas-drive-token.json` and is **not**
    printed.
 
@@ -232,15 +233,17 @@ objects are unreadable. The live OAuth token lives only in
 excluded from routine backup archives; if it is lost, re-run the Google
 authorization procedure (the crypt password is still required to read old sets).
 
-**Verified status 2026-12-13:** the plaintext recovery bundle is **not** on
-`sokoladas-demo` (`/etc/sokoladas-staging/backup/crypt-recovery.txt` is absent,
-as intended), so its existence on the owner's machine could not be verified from
-the server. The owner must confirm it independently. If it is missing, the
-obscured values in the server's `rclone.conf` are the only copy — copy them into
-the owner-held bundle before any event that could destroy the VM, without
-printing them in chat or committing them.
+**Verified status 2026-12-13 (superseded by owner confirmation):** the
+plaintext recovery bundle is intentionally **not** on `sokoladas-demo`
+(`/etc/sokoladas-staging/backup/crypt-recovery.txt` is absent). The earlier
+server-side check could not confirm the owner's copy; that gap was closed by
+**LOCAL-002** on CachyOS (HUMAN_APPROVED, 2026-12-13): the owner confirmed
+possession of the crypt password/salt, verified encrypted copies of all three
+backup groups, and successful offline decryption without Oracle or Google Drive
+connectivity. The server still holds the obscured values as its working copy;
+never treat the VM as the only copy.
 
-### Deletion risk and independent copy
+### Deletion risk and independent encrypted copy
 
 The configured Google scope is `drive`, and the pinned folder reports
 `canDelete: true`. Any root process on the VM can therefore purge every remote
@@ -260,7 +263,8 @@ Only the encrypted objects need to be copied; retain the crypt password/salt
 separately. To restore from that copy, point a local `crypt` remote at
 `~/sokoladas-offline/encrypted-drive` with the same password and salt, then read
 `sokoladas-backups/sets/`, `sapiensmetric-backups/sets/` and
-`ginadmin-backups/sets/` through it. See
+`ginadmin-backups/sets/` through it. The owner confirmed this independent copy
+and an offline decryption test on 2026-12-13 (LOCAL-002). See
 [disaster-recovery.md](disaster-recovery.md) for the full material inventory.
 
 ## Related backups

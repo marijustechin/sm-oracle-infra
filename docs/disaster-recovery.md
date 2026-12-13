@@ -1,9 +1,10 @@
 # Disaster recovery — complete loss of `sokoladas-demo`
 
-**Status:** Ready for review (GIN-009, 2026-12-13). The backup sets and isolated
-restores are verified; a full rebuild on a brand-new VM has **not** been
-exercised end-to-end. Treat the untested steps below as a reviewed procedure,
-not as proven automation.
+**Status:** Ready for review (GIN-009, 2026-12-13; refreshed by GIN-007). The
+backup sets, isolated restores and owner-held independent copies are verified. A
+normal reboot of the current host recovered automatically on 2026-12-13; a full
+rebuild on a brand-new VM has **not** been exercised end-to-end. Treat the
+untested steps below as a reviewed procedure, not as proven automation.
 
 This runbook covers both hosted applications and the private `ginAdmin`
 administration workspace. It is written to be usable **without the current VM**.
@@ -19,9 +20,10 @@ administration workspace. It is written to be usable **without the current VM**.
 | Application images | public GHCR by immutable digest | `smshop-web`, `smshop-api`, `sapiensmetric-api`; `mysql`, `postgres`, `nginx`, `certbot` |
 | TLS certificates | reissued by Let's Encrypt | No certificate backup is required |
 
-All three backup prefixes live on the owner's Google Drive account
-`odisejas.laertas@gmail.com` (verified 2026-12-13). They are encrypted
-client-side by rclone `crypt`; Google stores no plaintext names or content.
+All three backup prefixes live on the owner-approved Google Drive account
+(verified 2026-12-13; the account address is recorded only in the private
+administration workspace). They are encrypted client-side by rclone `crypt`;
+Google stores no plaintext names or content.
 
 Retention is 7 daily + 4 weekly sets for each application and 14 daily + 8
 weekly sets for the workspace. A set is usable only when it carries `COMPLETE`
@@ -31,14 +33,16 @@ and its `sha256sums.txt` verifies.
 
 These are **not** recoverable from the VM, by design:
 
-1. **Google account** `odisejas.laertas@gmail.com` — password, second factor and
-   recovery options.
+1. **Google account** — the owner-approved Drive account; password, second
+   factor and recovery options (the account address is held in the private
+   administration workspace).
 2. **rclone crypt password and salt** — the plaintext values from the recovery
    bundle (`crypt-recovery.txt`), plus the `[crypt]` remote configuration
    (`rclone.conf`). **Without these, every backup set is unreadable.** The live
    VM stores only the obscured values in
    `/etc/sokoladas-staging/backup/rclone.conf`; the plaintext recovery copy is
-   deliberately not on the server.
+   deliberately not on the server. The owner confirmed possession and an
+   offline decryption on 2026-12-13 (LOCAL-002).
 3. **OCI Console access** — tenancy/compartment, permission to create a
    `VM.Standard.A1.Flex` instance in the Frankfurt region, and access to the
    reserved public IPv4 `sokoladas-public-ip` (`79.76.117.246`).
@@ -261,7 +265,11 @@ sudo /usr/local/sbin/sapiensmetric-restore-verify run <new-set>
 - The SapiensMetric installer (`install-closed-review.sh`) is not in this
   repository. Recovery relies on the compose/hostenv/secrets archive inside the
   encrypted backup, which is sufficient to recreate the stack.
-- Losing the owner's crypt password/salt makes every set unreadable. Confirm the
-  offline recovery bundle independently of this VM.
-- The live rclone token can delete all remote sets; an independent encrypted
-  copy is strongly recommended.
+- Losing the owner's crypt password/salt makes every set unreadable. The owner
+  confirmed the offline recovery bundle and offline decryption on 2026-12-13
+  (LOCAL-002); keep it independent of the VM.
+- The live rclone token can delete all remote sets; the owner confirmed an
+  independent encrypted copy on 2026-12-13 (LOCAL-002). Keep it current.
+- A normal reboot of the current host recovered both stacks automatically
+  (2026-12-13). That proves restart policies and boot ordering on this host, not
+  a replacement-host rebuild or OCI/DNS provisioning.

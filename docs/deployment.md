@@ -2,6 +2,17 @@
 
 **2026-09-15 — Deployed and verified (D-002).** The first staging deployment to `sokoladas-demo` is live and verified; see [server.md](server.md#d-002-first-staging-deployment-verified--2026-09-15--ready-for-review) and [CHANGELOG.md](../CHANGELOG.md). This document records the infra-side mechanisms (secrets, registry, PostgreSQL, rollback) alongside [`deploy/compose.yaml`](../deploy/compose.yaml), [`deploy/deploy.sh`](../deploy/deploy.sh), [`deploy/images.env.example`](../deploy/images.env.example), [`deploy/proxy/nginx.conf`](../deploy/proxy/nginx.conf) and [`deploy/db/init/`](../deploy/db/init/). The reconcilable contract lives in [application-deployment-contract.md](application-deployment-contract.md).
 
+## Current applied release (reconciled 2026-12-13)
+
+`applied.json` on the host records `releaseId: ci-ee19b7375e4d-r2`,
+`previousReleaseId: ci-ee19b7375e4d`, applied 2026-12-13T13:27:45Z by `marijus`.
+This is a **configuration-only** release: the application image digests are
+unchanged from `ci-ee19b7375e4d` (source `ee19b737`, 2026-10-10) and only the
+`sokoladas-api` network alias and proxy upstream differ. The last committed
+approved manifest is `deploy/releases/d007-v1.json` (2026-10-08); later releases
+were staged through the unattended CI/`stage` path and are recorded in
+`docs/server.md` and the change log, not by editing an applied release.
+
 ## Image pins (WEB_IMAGE / API_IMAGE)
 
 - Deployment images are supplied externally via `images.env` (`WEB_IMAGE`, `API_IMAGE`), copied from [`images.env.example`](../deploy/images.env.example) and kept outside Git.
@@ -215,6 +226,8 @@ Rules for this host:
 - `frontend` (Sokoladas) is unique on this host, so `frontend:3000` is safe
   today; a future project must not introduce a service with that name, and a
   new proxy upstream must be checked the same way before it is added.
+- This is a **name collision**, not a Sokoladas application fault. The API was
+  healthy on its own network; only the shared-network name was ambiguous.
 - Verify from inside the proxy container, not from the host:
   `docker exec <proxy> getent hosts sokoladas-api` must return the Sokoladas API
   address. A reload alone cannot repair a shadowed name.

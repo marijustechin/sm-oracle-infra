@@ -10,6 +10,40 @@ Human decisions come first.
 
 Marijus authorizes tasks and accepts results. AI assistants may plan, implement, verify, and review; AI review does not substitute for human acceptance.
 
+### Roles (owner-accepted 2026-12-13)
+
+- **Marijus** — owner and acceptance authority; owns recovery materials and
+  approves scope, risk and production change.
+- **Današas** — planning, architecture review and acceptance review.
+- **Sakras-dev** — application development in the application repositories; no
+  infrastructure authority.
+- **Sakras-admin (Oracle)** — infrastructure administration, deployment and live
+  verification on `sokoladas-demo`.
+- **Sakras-admin (CachyOS)** — local workstation administration and independent
+  backup custody.
+
+### Capability is not authorization
+
+Infrastructure administration uses a broad owner-approved operating-system
+capability (passwordless root-equivalent sudo for the administration account)
+instead of the former narrow wrapper-only model. That capability exists to make
+authorized diagnosis and maintenance practical; it does **not** authorize
+production change. Every change still falls into the task-authorization classes
+below, and destructive or security-boundary operations still need separate,
+operation-specific owner approval.
+
+Two boundaries must not be confused:
+
+- **Technical capability** — what the operating-system account can do.
+- **Authorized responsibility** — what the current recorded task permits.
+
+OpenCode tool permissions are accident and review guardrails. They are **not**
+an operating-system security boundary, and an `allow` rule is never permission
+to act. The real controls are OS privilege, enforced hard stops, recorded task
+scope and human acceptance. Detailed privilege mechanics, revocation commands
+and live evidence belong in the private administration workspace, not in this
+public repository.
+
 ### Authorization and decisions
 
 - Read-only/audit/planning tasks do not update files, TODO, CHANGELOG, or other project state unless explicitly requested.

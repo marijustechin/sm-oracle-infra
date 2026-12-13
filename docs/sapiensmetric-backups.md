@@ -16,7 +16,7 @@ Encrypted, off-server backup of the SapiensMetric closed-review stack, reusing t
 | Entry point | `/usr/local/sbin/sapiensmetric-backup` (root) |
 | Config | `/etc/sapiensmetric/backup/backup.env` (from `backup/sapiensmetric-backup.env.example`) |
 | Remote | the existing `crypt:` remote → `sapiensmetric-backups/sets/` |
-| Destination account | Google Drive `odisejas.laertas@gmail.com` (verified 2026-12-13) |
+| Destination account | Owner-approved Google Drive account (identity recorded in the private administration workspace; verified 2026-12-13) |
 | rclone config | `/etc/sokoladas-staging/backup/rclone.conf` (root 0600; shared) |
 | Set contents | `db.sql.gz` (MySQL logical dump), `config.tar.gz` (compose/images/hostenv/secrets/SOURCE_COMMIT), `metadata.json` (row counts), `sha256sums.txt`, `COMPLETE` |
 | Cadence | daily ~03:30 Europe/Vilnius (`sapiensmetric-backup.timer`), offset from Sokoladas |
@@ -111,3 +111,5 @@ not yet exercised against the live stack.
 - Full host-loss recovery is documented in
   [disaster-recovery.md](disaster-recovery.md). The live restore has not been
   exercised on a brand-new VM.
+- The owner confirmed independent encrypted copies and an offline decryption of
+  the backup material on 2026-12-13 (LOCAL-002); the VM is not the only copy.

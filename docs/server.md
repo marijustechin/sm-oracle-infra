@@ -4,6 +4,32 @@
 
 This is the authoritative recorded inventory, not guaranteed live state. The historical OCI baseline below was consolidated from existing repository documentation on 2026-09-07 without external inspection. A subsequent authorized read-only SSH inspection on the same date established the separate live observations below. Original historical observation dates remain unknown unless stated. Live observations are point-in-time evidence, not configuration guarantees.
 
+## Current state reconciliation — GIN-007 — 2026-12-13
+
+Read-only inspection of `sokoladas-demo` on 2026-12-13 (after the authorized
+GIN-010 reboot) reconciled the current-state documents. These are observations,
+not configuration guarantees. Historical dated sections below are preserved.
+
+| Item | Observed 2026-12-13 |
+|---|---|
+| Host / OS | `sokoladas-demo`; Ubuntu 26.04.1 LTS (`resolute`), ARM64; booted 2026-12-13T18:21:14Z; no reboot required |
+| Kernel | `7.0.0-1017-oracle` |
+| Docker / Compose | Engine `29.10.2`; Compose plugin `5.8.1` (the 2026-09-08 installation values 29.8.0 / 5.5.1 / Buildx 0.37.0 remain recorded below as history; unattended updates changed the installed patch versions) |
+| Containers | 7 running and healthy (certbot has no healthcheck): Sokoladas frontend/api/db/proxy/certbot and SapiensMetric api/db |
+| Sokoladas applied release | `ci-ee19b7375e4d-r2`, applied 2026-12-13T13:27:45Z; source `ee19b737`; web `sha256:46a4ab2b…`, api `sha256:ceb24790…`; `sokoladas-api` → 172.20.0.3 on `app` |
+| SapiensMetric | MySQL 8.0.46; API image `sha256:4668103f…` matches `/etc/sapiensmetric/api-image`; `/health/ready` 200, unauthenticated `/auth/me` 401 |
+| Public endpoints | `https://sokoladas.eu/` 200; `/health/ready` 200; `/api/auth/capabilities` 200; unauthenticated `/api/auth/me` 401; HTTP→HTTPS 308; www→apex 308; `https://api.sapiensmetric.eu/health/ready` 200 |
+| TLS | `sokoladas.eu` Let's Encrypt YE2, 2026-11-07 → 2027-02-05, SANs apex+www; `api.sapiensmetric.eu` 2026-12-11 → 2027-03-11 |
+| Backup timers | `sokoladas-backup.timer` ~03:01, `sapiensmetric-backup.timer` ~03:33, `ginadmin-backup.timer` ~04:14 `Europe/Vilnius`; all active/enabled |
+| Backup sets | 10 complete sets each for Sokoladas and SapiensMetric (`2026-11-22`…`2026-12-13`); workspace prefix present; isolated restores of the retained 2026-12-13 sets verified; owner-held independent copies confirmed (LOCAL-002) |
+| Failure/reboot state | 0 failed systemd units; automatic recovery after the planned reboot was verified |
+
+Documentation affected by this reconciliation: `README.md`, `AGENTS.md`,
+`TODO.md`, `docs/application-deployment-contract.md`, `docs/deployment.md`,
+`docs/backups.md`, `docs/sapiensmetric-backups.md`,
+`docs/disaster-recovery.md`, `docs/domain-https-plan.md`, this file and
+`CHANGELOG.md`. No live change was made by GIN-007.
+
 ## Sokoladas API routing correction — release `ci-ee19b7375e4d-r2` applied and verified — 2026-12-13 — Ready for review
 
 Infrastructure-only release `ci-ee19b7375e4d-r2` applied on `sokoladas-demo` with
