@@ -30,7 +30,13 @@ rclone `crypt` infrastructure was reused; no new backup system was introduced.
   the deletion risk of the live full-scope rclone token.
 - `docs/backups.md` and `docs/sapiensmetric-backups.md` now record the verified
   destination account, the 2026-12-13 restore evidence, the workspace backup and
-  the independent-copy recommendation.
+  the independent-copy recommendation. The independent copy must be taken from
+  the encrypted `gdrive:` tree, not `crypt:` (which decrypts); the procedure was
+  corrected on 2026-12-13.
+- **Owner handover pending:** a token-free recovery config is staged on the
+  server for transfer to the owner's computer; formal closure waits until the
+  owner confirms local `rclone lsd crypt:` access and possession of the crypt
+  password/salt.
 - No change to application images, live data, DNS, SSH, firewall or credentials.
 
 Verification: the ginAdmin workspace command `sudo ./scripts/verify-backup-dr.sh`

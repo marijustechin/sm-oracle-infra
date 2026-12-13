@@ -60,9 +60,10 @@ Regenerable or not required for recovery:
 > **Deletion risk:** the live rclone token has full Drive scope and the folder
 > capability `canDelete`. A process with root access on the VM can purge all
 > remote sets. Keep an independent encrypted copy outside this Google account
-> (for example a periodic `rclone copy crypt: /offline/path` from the owner's
-> machine, or a Google Takeout export) so that a compromised or lost VM cannot
-> destroy every backup.
+> (for example a periodic `rclone copy gdrive: /offline/encrypted-drive` from the
+> owner's machine; copy `gdrive:`, not `crypt:`, so the local copy stays
+> encrypted, or use a Google Takeout export) so that a compromised or lost VM
+> cannot destroy every backup.
 
 ## 1. Provision the replacement host
 

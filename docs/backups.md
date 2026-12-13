@@ -249,12 +249,19 @@ encrypted copy outside this Google account, for example from the owner's
 machine:
 
 ```sh
-rclone --config ~/rclone.conf copy crypt: /offline/sokoladas-backups
+# gdrive: is the pinned sokoladas folder and contains the three prefixes with
+# their encrypted names/content. Copying `crypt:` would decrypt to plaintext;
+# this local copy stays encrypted.
+rclone --config ~/rclone.conf copy gdrive: ~/sokoladas-offline/encrypted-drive \
+  --immutable --checksum --progress
 ```
 
 Only the encrypted objects need to be copied; retain the crypt password/salt
-separately. See [disaster-recovery.md](disaster-recovery.md) for the full
-material inventory.
+separately. To restore from that copy, point a local `crypt` remote at
+`~/sokoladas-offline/encrypted-drive` with the same password and salt, then read
+`sokoladas-backups/sets/`, `sapiensmetric-backups/sets/` and
+`ginadmin-backups/sets/` through it. See
+[disaster-recovery.md](disaster-recovery.md) for the full material inventory.
 
 ## Related backups
 
